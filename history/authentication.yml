@@ -1,7 +1,7 @@
-url: https://auth.alook.ai/health
+url: https://alook.ai/api/health/auth
 status: up
 code: 200
-responseTime: 154
-lastUpdated: 2026-12-29T19:00:00.651Z
+responseTime: 163
+lastUpdated: 2026-12-29T19:10:47.729Z
 startTime: 2026-12-29T17:26:09.448Z
 generator: Upptime <https://github.com/upptime/upptime>
