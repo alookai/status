@@ -605,6 +605,18 @@ status-website:
       var dataPromise = null;
       var tipEl = null;
       var didSetDefaultRange = false;
+      var observer = null;
+      var rafScheduled = false;
+
+      function pauseObserver() {
+        if (observer) observer.disconnect();
+      }
+
+      function resumeObserver() {
+        if (observer && document.body) {
+          observer.observe(document.body, { childList: true, subtree: true });
+        }
+      }
 
       function isoDay(d) {
         return d.toISOString().slice(0, 10);
@@ -895,7 +907,11 @@ status-website:
         var next = section.nextElementSibling;
         if (next && next.classList.contains("alook-legend")) {
           var meta = next.querySelector(".alook-legend-meta");
-          if (meta) meta.textContent = unitText;
+          if (meta && meta.textContent !== unitText) {
+            pauseObserver();
+            meta.textContent = unitText;
+            resumeObserver();
+          }
           return;
         }
         var legend = document.createElement("div");
@@ -908,24 +924,25 @@ status-website:
             '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-nodata)"></span>No data</span>' +
           "</div>" +
           '<div class="alook-legend-meta">' + unitText + "</div>";
+        pauseObserver();
         section.parentNode.insertBefore(legend, section.nextSibling);
+        resumeObserver();
       }
 
       function renderAll(forceRange) {
         var section = document.querySelector("section.live-status");
         if (!section) return;
-        if (!didSetDefaultRange) {
-          var allInput = document.querySelector('main > div.f form.r input[id="data_all"]');
-          if (allInput) {
-            didSetDefaultRange = true;
-            if (!allInput.checked) {
-              allInput.click();
-              return;
-            }
-          }
-        }
         var articles = section.querySelectorAll("article.graph");
         if (!articles.length) return;
+        if (!didSetDefaultRange) {
+          didSetDefaultRange = true;
+          var allLabel = document.querySelector('main > div.f form.r label[for="data_all"]');
+          var allInput = document.querySelector('main > div.f form.r input[id="data_all"]');
+          if (allInput && !allInput.checked && allLabel) {
+            allLabel.click();
+            return;
+          }
+        }
         var range = forceRange || getSelectedRange();
         var needsWork = false;
         for (var i = 0; i < articles.length; i++) {
@@ -942,21 +959,35 @@ status-website:
           if (!bySlug) return;
           var activeRange = forceRange || getSelectedRange();
           var currentArticles = document.querySelectorAll("section.live-status article.graph");
-          for (var j = 0; j < currentArticles.length; j++) {
-            var art = currentArticles[j];
-            if (art.dataset.alookRange === activeRange) continue;
-            var link = art.querySelector("h4 a");
-            var href = link ? link.getAttribute("href") || "" : "";
-            var idx = href.indexOf("/history/");
-            var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
-            var site = bySlug[slug];
-            if (!site) continue;
-            var oldWrap = art.querySelector(".alook-uptime-wrap");
-            if (oldWrap) oldWrap.remove();
-            art.dataset.alookRange = activeRange;
-            art.appendChild(buildBars(site, activeRange));
+          pauseObserver();
+          try {
+            for (var j = 0; j < currentArticles.length; j++) {
+              var art = currentArticles[j];
+              if (art.dataset.alookRange === activeRange) continue;
+              var link = art.querySelector("h4 a");
+              var href = link ? link.getAttribute("href") || "" : "";
+              var idx = href.indexOf("/history/");
+              var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
+              var site = bySlug[slug];
+              if (!site) continue;
+              var oldWrap = art.querySelector(".alook-uptime-wrap");
+              if (oldWrap) oldWrap.remove();
+              art.dataset.alookRange = activeRange;
+              art.appendChild(buildBars(site, activeRange));
+            }
+          } finally {
+            resumeObserver();
           }
           ensureLegend(document.querySelector("section.live-status"), activeRange);
+        });
+      }
+
+      function scheduleRender() {
+        if (rafScheduled) return;
+        rafScheduled = true;
+        window.requestAnimationFrame(function () {
+          rafScheduled = false;
+          renderAll();
         });
       }
 
@@ -969,8 +1000,8 @@ status-website:
             renderAll(target.value);
           }
         });
-        var obs = new MutationObserver(function () { renderAll(); });
-        obs.observe(document.body, { childList: true, subtree: true });
+        observer = new MutationObserver(scheduleRender);
+        resumeObserver();
         window.addEventListener("scroll", hideTip, { passive: true });
       }
 
