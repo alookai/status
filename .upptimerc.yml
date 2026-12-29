@@ -404,7 +404,7 @@ status-website:
       display: none !important;
     }
 
-    section.live-status article.graph > div:not(.alook-uptime-wrap) {
+    section.live-status article.graph > div:not(.alook-uptime-wrap):not(.alook-service-detail) {
       font-size: 0.8rem !important;
       color: var(--tn-muted) !important;
       display: inline-flex;
@@ -687,9 +687,11 @@ status-website:
     }
 
     .alook-service-detail {
+      display: block !important;
+      white-space: normal !important;
       grid-column: 1 / -1;
       margin-top: 0.65rem;
-      padding: 0.75rem 0.9rem;
+      padding: 0.85rem 1rem;
       border-radius: 10px;
       background-color: var(--body-background-color);
       border: 1px solid var(--card-border-color);
@@ -699,14 +701,14 @@ status-website:
     .alook-detail-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.5rem;
-      margin-bottom: 0.55rem;
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
     }
 
     .alook-detail-cell {
       display: flex;
       flex-direction: column;
-      gap: 0.12rem;
+      gap: 0.14rem;
     }
 
     .alook-detail-k {
@@ -718,9 +720,15 @@ status-website:
 
     .alook-detail-v {
       font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 500;
-      color: var(--body-text-color);
+      color: var(--up-border-left-color);
+    }
+
+    .alook-detail-ms {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.74rem;
+      color: var(--tn-muted);
     }
 
     .alook-detail-foot {
@@ -782,7 +790,7 @@ status-website:
       section.live-status article.graph h4 {
         grid-column: 1 / -1;
       }
-      section.live-status article.graph > div:not(.alook-uptime-wrap) {
+      section.live-status article.graph > div:not(.alook-uptime-wrap):not(.alook-service-detail) {
         justify-content: flex-start;
       }
       .alook-uptime-bars {
@@ -1180,11 +1188,11 @@ status-website:
         var hostUrl = site.url ? site.url.replace(/^https?:\/\//, "") : "";
         box.innerHTML =
           '<div class="alook-detail-grid">' +
-            '<div class="alook-detail-cell"><span class="alook-detail-k">24h</span><span class="alook-detail-v">' + escapeHtml(site.uptimeDay) + " · " + site.timeDay + "ms</span></div>" +
-            '<div class="alook-detail-cell"><span class="alook-detail-k">7d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeWeek) + " · " + site.timeWeek + "ms</span></div>" +
-            '<div class="alook-detail-cell"><span class="alook-detail-k">30d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeMonth) + " · " + site.timeMonth + "ms</span></div>" +
-            '<div class="alook-detail-cell"><span class="alook-detail-k">1y</span><span class="alook-detail-v">' + escapeHtml(site.uptimeYear) + " · " + site.timeYear + "ms</span></div>" +
-            '<div class="alook-detail-cell"><span class="alook-detail-k">All</span><span class="alook-detail-v">' + escapeHtml(site.uptime) + " · " + site.time + "ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">24h</span><span class="alook-detail-v">' + escapeHtml(site.uptimeDay) + '</span><span class="alook-detail-ms">' + site.timeDay + " ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">7d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeWeek) + '</span><span class="alook-detail-ms">' + site.timeWeek + " ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">30d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeMonth) + '</span><span class="alook-detail-ms">' + site.timeMonth + " ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">1y</span><span class="alook-detail-v">' + escapeHtml(site.uptimeYear) + '</span><span class="alook-detail-ms">' + site.timeYear + " ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">All</span><span class="alook-detail-v">' + escapeHtml(site.uptime) + '</span><span class="alook-detail-ms">' + site.time + " ms</span></div>" +
           "</div>" +
           '<div class="alook-detail-foot">' +
             "<span>Probe: " + escapeHtml(hostUrl) + "</span>" +
