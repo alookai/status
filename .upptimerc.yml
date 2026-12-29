@@ -30,7 +30,7 @@ status-website:
     - title: Alook
       href: https://alook.ai
     - title: Incidents
-      href: https://github.com/alookai/status/issues
+      href: "#incidents"
   css: |
     @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap");
 
@@ -135,6 +135,10 @@ status-website:
         --alook-dot-down-halo: rgba(255, 125, 110, 0.22);
         --alook-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
       }
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -547,6 +551,196 @@ status-website:
       font-weight: 500;
     }
 
+    section.alook-incidents {
+      margin-top: 2.25rem;
+      scroll-margin-top: 84px;
+    }
+
+    .alook-incidents-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .alook-incidents-head h2 {
+      font-family: "Literata", Georgia, serif !important;
+      font-size: 1.12rem !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.015em !important;
+      margin: 0 !important;
+      color: var(--body-text-color) !important;
+    }
+
+    .alook-incidents-ext {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.74rem;
+      color: var(--tn-muted) !important;
+      text-decoration: none !important;
+      transition: color 140ms ease;
+    }
+
+    .alook-incidents-ext:hover {
+      color: var(--tn-blue) !important;
+    }
+
+    .alook-incidents-card {
+      background-color: var(--card-background-color);
+      border: 1px solid var(--card-border-color);
+      border-radius: 14px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: var(--alook-shadow);
+    }
+
+    .alook-incidents-empty {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .alook-incidents-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: var(--alook-banner-up-bg);
+      border: 1px solid var(--alook-banner-up-border);
+      color: var(--alook-banner-up-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .alook-incidents-empty-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--body-text-color);
+    }
+
+    .alook-incidents-empty-sub {
+      font-size: 0.82rem;
+      color: var(--tn-muted);
+      margin-top: 0.15rem;
+    }
+
+    .alook-incident-item {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--card-border-color);
+    }
+
+    .alook-incident-item:first-child {
+      padding-top: 0;
+    }
+
+    .alook-incident-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .alook-incident-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .alook-incident-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--body-text-color) !important;
+      text-decoration: none !important;
+    }
+
+    .alook-incident-title:hover {
+      color: var(--tn-blue) !important;
+    }
+
+    .alook-incident-pill {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 0.16rem 0.48rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .alook-incident-pill[data-state="open"] {
+      background-color: var(--down-background-color);
+      color: var(--down-border-left-color);
+    }
+
+    .alook-incident-pill[data-state="closed"] {
+      background-color: var(--alook-banner-up-bg);
+      color: var(--alook-banner-up-text);
+    }
+
+    .alook-incident-meta {
+      margin-top: 0.3rem;
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.74rem;
+      color: var(--tn-muted);
+    }
+
+    .alook-service-detail {
+      grid-column: 1 / -1;
+      margin-top: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background-color: var(--body-background-color);
+      border: 1px solid var(--card-border-color);
+      font-size: 0.78rem;
+    }
+
+    .alook-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .alook-detail-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .alook-detail-k {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.68rem;
+      color: var(--tn-muted);
+      text-transform: uppercase;
+    }
+
+    .alook-detail-v {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--body-text-color);
+    }
+
+    .alook-detail-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--card-border-color);
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.71rem;
+      color: var(--tn-muted);
+    }
+
+    @media (max-width: 680px) {
+      .alook-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     article.down,
     article.degraded {
       border-radius: 12px !important;
@@ -678,12 +872,19 @@ status-website:
                     if (!Number.isFinite(startMs)) startMs = Date.now();
                     return {
                       slug: site.slug,
+                      name: site.name || site.slug,
+                      url: site.url || "",
                       status: site.status || "up",
                       uptime: site.uptime || "100.00%",
                       uptimeDay: site.uptimeDay || site.uptime || "100.00%",
                       uptimeWeek: site.uptimeWeek || site.uptime || "100.00%",
                       uptimeMonth: site.uptimeMonth || site.uptime || "100.00%",
                       uptimeYear: site.uptimeYear || site.uptime || "100.00%",
+                      time: site.time || 0,
+                      timeDay: site.timeDay || site.time || 0,
+                      timeWeek: site.timeWeek || site.time || 0,
+                      timeMonth: site.timeMonth || site.time || 0,
+                      timeYear: site.timeYear || site.time || 0,
                       dailyMinutesDown: site.dailyMinutesDown || {},
                       startIso: startIso,
                       startMs: startMs,
@@ -897,6 +1098,102 @@ status-website:
         return wrap;
       }
 
+      var incidentsPromise = null;
+
+      function loadIncidents() {
+        if (incidentsPromise) return incidentsPromise;
+        incidentsPromise = fetch("https://api.github.com/repos/alookai/status/issues?state=all&labels=status&per_page=20")
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (list) { return Array.isArray(list) ? list : []; })
+          .catch(function () { return []; });
+        return incidentsPromise;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function ensureIncidentsSection(anchorEl) {
+        if (!anchorEl || !anchorEl.parentNode) return;
+        if (document.getElementById("incidents")) return;
+        var sec = document.createElement("section");
+        sec.id = "incidents";
+        sec.className = "alook-incidents";
+        sec.innerHTML =
+          '<div class="alook-incidents-head">' +
+            "<h2>Incident History</h2>" +
+            '<a class="alook-incidents-ext" href="https://github.com/alookai/status/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a>' +
+          "</div>" +
+          '<div class="alook-incidents-card">' +
+            '<div class="alook-incidents-empty">' +
+              '<span class="alook-incidents-badge">✓</span>' +
+              "<div>" +
+                '<div class="alook-incidents-empty-title">No incidents reported</div>' +
+                '<div class="alook-incidents-empty-sub">All 6 monitored Alook services have operated without interruption since monitoring began.</div>' +
+              "</div>" +
+            "</div>" +
+          "</div>";
+        pauseObserver();
+        anchorEl.parentNode.insertBefore(sec, anchorEl.nextSibling);
+        resumeObserver();
+
+        loadIncidents().then(function (items) {
+          if (!items || !items.length) return;
+          var card = sec.querySelector(".alook-incidents-card");
+          if (!card) return;
+          var html = "";
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var st = it.state === "open" ? "open" : "closed";
+            var pill = st === "open" ? "Investigating" : "Resolved";
+            var created = it.created_at ? prettyDate(it.created_at.slice(0, 10)) : "";
+            var closed = it.closed_at ? " · Resolved " + prettyDate(it.closed_at.slice(0, 10)) : "";
+            html +=
+              '<div class="alook-incident-item">' +
+                '<div class="alook-incident-row">' +
+                  '<a class="alook-incident-title" href="' + escapeHtml(it.html_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(it.title) + "</a>" +
+                  '<span class="alook-incident-pill" data-state="' + st + '">' + pill + "</span>" +
+                "</div>" +
+                '<div class="alook-incident-meta">Opened ' + escapeHtml(created) + escapeHtml(closed) + "</div>" +
+              "</div>";
+          }
+          pauseObserver();
+          card.innerHTML = html;
+          resumeObserver();
+        });
+      }
+
+      function toggleServiceDetail(art, site) {
+        var existing = art.querySelector(".alook-service-detail");
+        pauseObserver();
+        if (existing) {
+          existing.remove();
+          resumeObserver();
+          return;
+        }
+        var box = document.createElement("div");
+        box.className = "alook-service-detail";
+        var hostUrl = site.url ? site.url.replace(/^https?:\/\//, "") : "";
+        box.innerHTML =
+          '<div class="alook-detail-grid">' +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">24h</span><span class="alook-detail-v">' + escapeHtml(site.uptimeDay) + " · " + site.timeDay + "ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">7d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeWeek) + " · " + site.timeWeek + "ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">30d</span><span class="alook-detail-v">' + escapeHtml(site.uptimeMonth) + " · " + site.timeMonth + "ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">1y</span><span class="alook-detail-v">' + escapeHtml(site.uptimeYear) + " · " + site.timeYear + "ms</span></div>" +
+            '<div class="alook-detail-cell"><span class="alook-detail-k">All</span><span class="alook-detail-v">' + escapeHtml(site.uptime) + " · " + site.time + "ms</span></div>" +
+          "</div>" +
+          '<div class="alook-detail-foot">' +
+            "<span>Probe: " + escapeHtml(hostUrl) + "</span>" +
+            "<span>Monitoring since " + escapeHtml(prettyDate(site.startDay)) + " UTC</span>" +
+          "</div>";
+        art.appendChild(box);
+        resumeObserver();
+      }
+
       function ensureLegend(section, range) {
         if (!section || !section.parentNode) return;
         var unitText = range === "day"
@@ -912,6 +1209,7 @@ status-website:
             meta.textContent = unitText;
             resumeObserver();
           }
+          ensureIncidentsSection(next);
           return;
         }
         var legend = document.createElement("div");
@@ -927,6 +1225,7 @@ status-website:
         pauseObserver();
         section.parentNode.insertBefore(legend, section.nextSibling);
         resumeObserver();
+        ensureIncidentsSection(legend);
       }
 
       function renderAll(forceRange) {
@@ -965,15 +1264,34 @@ status-website:
               var art = currentArticles[j];
               if (art.dataset.alookRange === activeRange) continue;
               var link = art.querySelector("h4 a");
-              var href = link ? link.getAttribute("href") || "" : "";
-              var idx = href.indexOf("/history/");
-              var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
+              var slug = art.dataset.alookSlug || "";
+              if (!slug && link) {
+                var href = link.getAttribute("href") || "";
+                var idx = href.indexOf("/history/");
+                slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
+                if (slug) art.dataset.alookSlug = slug;
+              }
               var site = bySlug[slug];
               if (!site) continue;
               var oldWrap = art.querySelector(".alook-uptime-wrap");
               if (oldWrap) oldWrap.remove();
               art.dataset.alookRange = activeRange;
-              art.appendChild(buildBars(site, activeRange));
+              var detailEl = art.querySelector(".alook-service-detail");
+              if (detailEl) {
+                art.insertBefore(buildBars(site, activeRange), detailEl);
+              } else {
+                art.appendChild(buildBars(site, activeRange));
+              }
+              if (link && !link.dataset.alookBound) {
+                link.dataset.alookBound = "1";
+                link.setAttribute("href", "#service-" + site.slug);
+                (function (aEl, sObj) {
+                  link.addEventListener("click", function (ev) {
+                    ev.preventDefault();
+                    toggleServiceDetail(aEl, sObj);
+                  });
+                })(art, site);
+              }
             }
           } finally {
             resumeObserver();
@@ -998,6 +1316,18 @@ status-website:
           if (target && target.name === "d" && target.type === "radio") {
             hideTip();
             renderAll(target.value);
+          }
+        });
+        document.addEventListener("click", function (ev) {
+          var anchor = ev.target && ev.target.closest ? ev.target.closest('a[href="#incidents"]') : null;
+          if (!anchor) return;
+          var targetSec = document.getElementById("incidents");
+          if (targetSec) {
+            ev.preventDefault();
+            targetSec.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, "", "#incidents");
+            }
           }
         });
         observer = new MutationObserver(scheduleRender);

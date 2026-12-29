@@ -17,6 +17,7 @@
 name: Uptime CI
 on:
   schedule:
+    # 5-minute automated health check schedule
     - cron: "*/5 * * * *"
   repository_dispatch:
     types: [uptime]
