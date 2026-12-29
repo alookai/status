@@ -1,31 +1,31 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+owner: alookai
+repo: status
+
+user-agent: Alook-Status-Monitor/1.0 (+https://status.alook.ai)
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: Web App
+    url: https://alook.ai/version.json
+  - name: Core API & Realtime
+    url: https://alook.ai/api/health/ready
+  - name: Authentication
+    url: https://auth.alook.ai/.well-known/apple-app-site-association
+  - name: Alook Pages
+    url: https://page.alook.ai/__health
+  - name: Blog & Docs
+    url: https://alook.ai/blog
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.alook.ai
+  logoUrl: https://alook.ai/icon-192.png
+  favicon: https://alook.ai/icon-192.png
+  name: Alook Status
+  introTitle: "**Alook** Service Status"
+  introMessage: Real-time availability, response times, and incident history for Alook services. Hosted independently on GitHub Pages.
   navbar:
     - title: Status
       href: /
-    - title: GitHub
-      href: https://github.com/$OWNER/$REPO
-
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
+    - title: Alook
+      href: https://alook.ai
+    - title: Incidents
+      href: https://github.com/alookai/status/issues
