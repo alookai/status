@@ -602,12 +602,16 @@ status-website:
       window.__alookStatusBarsInit = true;
 
       var RAW_BASE = "https://raw.githubusercontent.com/alookai/status/master";
-      var DAYS = 90;
       var dataPromise = null;
       var tipEl = null;
+      var didSetDefaultRange = false;
 
       function isoDay(d) {
         return d.toISOString().slice(0, 10);
+      }
+
+      function isoMonth(d) {
+        return d.toISOString().slice(0, 7);
       }
 
       function prettyDate(dayStr) {
@@ -621,9 +625,28 @@ status-website:
         });
       }
 
-      function parseStartDay(ymlText, fallbackDay) {
-        var m = ymlText && ymlText.match(/^startTime:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
-        return m ? m[1] : fallbackDay;
+      function prettyMonth(ymStr) {
+        var parts = ymStr.split("-");
+        var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, 1));
+        return dt.toLocaleDateString("en-US", {
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function parseStartTime(ymlText, fallbackIso) {
+        var m = ymlText && ymlText.match(/^startTime:\s*([^\s\r\n]+)/m);
+        return m ? m[1] : fallbackIso;
+      }
+
+      function getSelectedRange() {
+        var checked = document.querySelector('main > div.f form.r input[name="d"]:checked');
+        return checked ? checked.value : "all";
       }
 
       function loadStatusData() {
@@ -631,19 +654,29 @@ status-website:
         dataPromise = fetch(RAW_BASE + "/history/summary.json")
           .then(function (r) { return r.json(); })
           .then(function (sites) {
-            var today = isoDay(new Date());
+            var nowIso = new Date().toISOString();
             return Promise.all(
               sites.map(function (site) {
                 return fetch(RAW_BASE + "/history/" + encodeURIComponent(site.slug) + ".yml")
                   .then(function (res) { return res.ok ? res.text() : ""; })
                   .catch(function () { return ""; })
                   .then(function (yml) {
+                    var startIso = parseStartTime(yml, nowIso);
+                    var startMs = Date.parse(startIso);
+                    if (!Number.isFinite(startMs)) startMs = Date.now();
                     return {
                       slug: site.slug,
                       status: site.status || "up",
                       uptime: site.uptime || "100.00%",
+                      uptimeDay: site.uptimeDay || site.uptime || "100.00%",
+                      uptimeWeek: site.uptimeWeek || site.uptime || "100.00%",
+                      uptimeMonth: site.uptimeMonth || site.uptime || "100.00%",
+                      uptimeYear: site.uptimeYear || site.uptime || "100.00%",
                       dailyMinutesDown: site.dailyMinutesDown || {},
-                      startDay: parseStartDay(yml, today),
+                      startIso: startIso,
+                      startMs: startMs,
+                      startDay: startIso.slice(0, 10),
+                      startMonth: startIso.slice(0, 7),
                     };
                   });
               })
@@ -687,14 +720,28 @@ status-website:
         if (tipEl) tipEl.hidden = true;
       }
 
-      function buildBars(site) {
+      function makeBarEl(state, labelDate, detail) {
+        var bar = document.createElement("div");
+        bar.className = "alook-bar";
+        bar.setAttribute("data-state", state);
+        bar.setAttribute("data-date", labelDate);
+        bar.setAttribute("data-detail", detail);
+        bar.setAttribute("tabindex", "0");
+        bar.setAttribute("aria-label", labelDate + ": " + detail);
+        bar.addEventListener("mouseenter", function (ev) { showTip(ev.currentTarget); });
+        bar.addEventListener("focus", function (ev) { showTip(ev.currentTarget); });
+        bar.addEventListener("mouseleave", hideTip);
+        bar.addEventListener("blur", hideTip);
+        return bar;
+      }
+
+      function buildBars(site, range) {
         var wrap = document.createElement("div");
         wrap.className = "alook-uptime-wrap";
 
         var barsEl = document.createElement("div");
         barsEl.className = "alook-uptime-bars";
         barsEl.setAttribute("role", "img");
-        barsEl.setAttribute("aria-label", "90-day daily uptime history");
 
         var now = new Date();
         var todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -703,62 +750,154 @@ status-website:
         var startPretty = prettyDate(startDay);
         var downMap = site.dailyMinutesDown || {};
 
-        for (var offset = DAYS - 1; offset >= 0; offset--) {
-          var d = new Date(todayUtc.getTime() - offset * 86400000);
-          var dayStr = isoDay(d);
-          var minsDown = Number(downMap[dayStr] || 0);
-          var state = "nodata";
-          var detail = "No data · Monitoring began " + startPretty;
+        var leftLabel = "90 days ago";
+        var rightLabel = "Today";
+        var midUptime = site.uptime;
 
-          if (dayStr >= startDay) {
-            if (minsDown >= 30 || (dayStr === todayStr && site.status === "down")) {
-              state = "down";
-              detail = minsDown > 0
-                ? "Major outage · " + minsDown + " min downtime"
-                : "Major outage detected";
-            } else if (minsDown > 0 || (dayStr === todayStr && site.status === "degraded")) {
-              state = "degraded";
-              detail = minsDown > 0
-                ? "Degraded · " + minsDown + " min downtime"
-                : "Degraded performance";
-            } else {
-              state = "up";
-              detail = "Operational · 100% uptime";
+        if (range === "day") {
+          barsEl.style.gridTemplateColumns = "repeat(24, minmax(0, 1fr))";
+          barsEl.style.gap = "4px";
+          barsEl.setAttribute("aria-label", "24-hour uptime history");
+          leftLabel = "24 hours ago";
+          rightLabel = "Now";
+          midUptime = site.uptimeDay;
+
+          var curHourMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours());
+          var startHourDate = new Date(site.startMs);
+          var startHourMs = Date.UTC(
+            startHourDate.getUTCFullYear(),
+            startHourDate.getUTCMonth(),
+            startHourDate.getUTCDate(),
+            startHourDate.getUTCHours()
+          );
+          var startTimeLabel = startPretty + " " + pad2(startHourDate.getUTCHours()) + ":" + pad2(startHourDate.getUTCMinutes()) + " UTC";
+
+          for (var h = 23; h >= 0; h--) {
+            var slotMs = curHourMs - h * 3600000;
+            var slotDate = new Date(slotMs);
+            var slotDay = isoDay(slotDate);
+            var hh = pad2(slotDate.getUTCHours());
+            var nextHh = pad2((slotDate.getUTCHours() + 1) % 24);
+            var labelDate = prettyDate(slotDay) + " · " + hh + ":00–" + nextHh + ":00 UTC";
+            var state = "nodata";
+            var detail = "No data · Monitoring began " + startTimeLabel;
+            if (slotMs >= startHourMs) {
+              var dayDown = Number(downMap[slotDay] || 0);
+              if (h === 0 && site.status === "down") {
+                state = "down";
+                detail = "Major outage detected";
+              } else if (h === 0 && site.status === "degraded") {
+                state = "degraded";
+                detail = "Degraded performance";
+              } else if (dayDown > 0 && h === 0) {
+                state = dayDown >= 30 ? "down" : "degraded";
+                detail = dayDown + " min downtime recorded on " + prettyDate(slotDay);
+              } else {
+                state = "up";
+                detail = "Operational · 100% uptime";
+              }
             }
+            barsEl.appendChild(makeBarEl(state, labelDate, detail));
+          }
+        } else if (range === "year") {
+          barsEl.style.gridTemplateColumns = "repeat(12, minmax(0, 1fr))";
+          barsEl.style.gap = "6px";
+          barsEl.setAttribute("aria-label", "12-month uptime history");
+          leftLabel = "12 months ago";
+          rightLabel = "This month";
+          midUptime = site.uptimeYear;
+
+          var monthDown = {};
+          var keys = Object.keys(downMap);
+          for (var k = 0; k < keys.length; k++) {
+            var ymKey = keys[k].slice(0, 7);
+            monthDown[ymKey] = (monthDown[ymKey] || 0) + Number(downMap[keys[k]] || 0);
           }
 
-          var bar = document.createElement("div");
-          bar.className = "alook-bar";
-          bar.setAttribute("data-state", state);
-          bar.setAttribute("data-date", prettyDate(dayStr));
-          bar.setAttribute("data-detail", detail);
-          bar.setAttribute("tabindex", "0");
-          bar.setAttribute("aria-label", prettyDate(dayStr) + ": " + detail);
-          bar.addEventListener("mouseenter", function (ev) { showTip(ev.currentTarget); });
-          bar.addEventListener("focus", function (ev) { showTip(ev.currentTarget); });
-          bar.addEventListener("mouseleave", hideTip);
-          bar.addEventListener("blur", hideTip);
-          barsEl.appendChild(bar);
+          for (var m = 11; m >= 0; m--) {
+            var md = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - m, 1));
+            var ym = isoMonth(md);
+            var mMins = Number(monthDown[ym] || 0);
+            var mState = "nodata";
+            var mDetail = "No data · Monitoring began " + startPretty;
+            if (ym >= site.startMonth) {
+              if (mMins >= 30 || (m === 0 && site.status === "down")) {
+                mState = "down";
+                mDetail = mMins > 0 ? "Outage · " + mMins + " min total downtime" : "Outage detected";
+              } else if (mMins > 0 || (m === 0 && site.status === "degraded")) {
+                mState = "degraded";
+                mDetail = mMins > 0 ? "Degraded · " + mMins + " min total downtime" : "Degraded performance";
+              } else {
+                mState = "up";
+                mDetail = "Operational · 100% uptime";
+              }
+            }
+            barsEl.appendChild(makeBarEl(mState, prettyMonth(ym), mDetail));
+          }
+        } else {
+          var dayCount = range === "week" ? 7 : range === "month" ? 30 : 90;
+          var gapPx = range === "week" ? "6px" : range === "month" ? "3.5px" : "2.5px";
+          barsEl.style.gridTemplateColumns = "repeat(" + dayCount + ", minmax(0, 1fr))";
+          barsEl.style.gap = gapPx;
+          barsEl.setAttribute("aria-label", dayCount + "-day daily uptime history");
+          leftLabel = dayCount + " days ago";
+          rightLabel = "Today";
+          midUptime = range === "week" ? site.uptimeWeek : range === "month" ? site.uptimeMonth : site.uptime;
+
+          for (var offset = dayCount - 1; offset >= 0; offset--) {
+            var d = new Date(todayUtc.getTime() - offset * 86400000);
+            var dayStr = isoDay(d);
+            var minsDown = Number(downMap[dayStr] || 0);
+            var state = "nodata";
+            var detail = "No data · Monitoring began " + startPretty;
+
+            if (dayStr >= startDay) {
+              if (minsDown >= 30 || (dayStr === todayStr && site.status === "down")) {
+                state = "down";
+                detail = minsDown > 0
+                  ? "Major outage · " + minsDown + " min downtime"
+                  : "Major outage detected";
+              } else if (minsDown > 0 || (dayStr === todayStr && site.status === "degraded")) {
+                state = "degraded";
+                detail = minsDown > 0
+                  ? "Degraded · " + minsDown + " min downtime"
+                  : "Degraded performance";
+              } else {
+                state = "up";
+                detail = "Operational · 100% uptime";
+              }
+            }
+            barsEl.appendChild(makeBarEl(state, prettyDate(dayStr), detail));
+          }
         }
 
         var axis = document.createElement("div");
         axis.className = "alook-uptime-axis";
         axis.innerHTML =
-          "<span>90 days ago</span>" +
+          "<span>" + leftLabel + "</span>" +
           '<span class="alook-axis-line"></span>' +
-          "<span>" + site.uptime + " uptime</span>" +
+          "<span>" + midUptime + " uptime</span>" +
           '<span class="alook-axis-line"></span>' +
-          "<span>Today</span>";
+          "<span>" + rightLabel + "</span>";
 
         wrap.appendChild(barsEl);
         wrap.appendChild(axis);
         return wrap;
       }
 
-      function ensureLegend(section) {
+      function ensureLegend(section, range) {
         if (!section || !section.parentNode) return;
+        var unitText = range === "day"
+          ? "5-min probes · UTC hourly bars"
+          : range === "year"
+          ? "5-min probes · UTC monthly bars"
+          : "5-min probes · UTC daily bars";
         var next = section.nextElementSibling;
-        if (next && next.classList.contains("alook-legend")) return;
+        if (next && next.classList.contains("alook-legend")) {
+          var meta = next.querySelector(".alook-legend-meta");
+          if (meta) meta.textContent = unitText;
+          return;
+        }
         var legend = document.createElement("div");
         legend.className = "alook-legend";
         legend.innerHTML =
@@ -768,47 +907,68 @@ status-website:
             '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-down)"></span>Outage</span>' +
             '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-nodata)"></span>No data</span>' +
           "</div>" +
-          '<div class="alook-legend-meta">5-min probes · UTC daily bars</div>';
+          '<div class="alook-legend-meta">' + unitText + "</div>";
         section.parentNode.insertBefore(legend, section.nextSibling);
       }
 
-      function renderAll() {
+      function renderAll(forceRange) {
         var section = document.querySelector("section.live-status");
         if (!section) return;
+        if (!didSetDefaultRange) {
+          var allInput = document.querySelector('main > div.f form.r input[id="data_all"]');
+          if (allInput) {
+            didSetDefaultRange = true;
+            if (!allInput.checked) {
+              allInput.click();
+              return;
+            }
+          }
+        }
         var articles = section.querySelectorAll("article.graph");
         if (!articles.length) return;
+        var range = forceRange || getSelectedRange();
         var needsWork = false;
         for (var i = 0; i < articles.length; i++) {
-          if (!articles[i].dataset.alookBars) {
+          if (articles[i].dataset.alookRange !== range) {
             needsWork = true;
             break;
           }
         }
         if (!needsWork) {
-          ensureLegend(section);
+          ensureLegend(section, range);
           return;
         }
         loadStatusData().then(function (bySlug) {
           if (!bySlug) return;
+          var activeRange = forceRange || getSelectedRange();
           var currentArticles = document.querySelectorAll("section.live-status article.graph");
           for (var j = 0; j < currentArticles.length; j++) {
             var art = currentArticles[j];
-            if (art.dataset.alookBars) continue;
+            if (art.dataset.alookRange === activeRange) continue;
             var link = art.querySelector("h4 a");
             var href = link ? link.getAttribute("href") || "" : "";
             var idx = href.indexOf("/history/");
             var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
             var site = bySlug[slug];
             if (!site) continue;
-            art.dataset.alookBars = "1";
-            art.appendChild(buildBars(site));
+            var oldWrap = art.querySelector(".alook-uptime-wrap");
+            if (oldWrap) oldWrap.remove();
+            art.dataset.alookRange = activeRange;
+            art.appendChild(buildBars(site, activeRange));
           }
-          ensureLegend(document.querySelector("section.live-status"));
+          ensureLegend(document.querySelector("section.live-status"), activeRange);
         });
       }
 
       function start() {
         renderAll();
+        document.addEventListener("change", function (ev) {
+          var target = ev.target;
+          if (target && target.name === "d" && target.type === "radio") {
+            hideTip();
+            renderAll(target.value);
+          }
+        });
         var obs = new MutationObserver(function () { renderAll(); });
         obs.observe(document.body, { childList: true, subtree: true });
         window.addEventListener("scroll", hideTip, { passive: true });
