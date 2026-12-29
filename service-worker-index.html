@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang=en> <head> <meta charset=utf-8> <meta content="width=device-width,initial-scale=1" name=viewport> <meta content=#333333 name=theme-color> <base href=/ > <link href=manifest.json rel=manifest crossorigin=use-credentials> <script>__SAPPER__={baseUrl:"",preloaded:[void 0]};if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js');(function(){try{eval("async function x(){}");var main="/client/client.2e2e1d0a.js"}catch(e){main="/client/legacy/client.23db64c3.js"};var s=document.createElement("script");try{new Function("if(0)import('')")();s.src=main;s.type="module";s.crossOrigin="use-credentials";}catch(e){s.src="/client/shimport@2.0.5.js";s.setAttribute("data-main",main);}document.head.appendChild(s);}());</script> <link href=client/client-31a52aa5.css rel=stylesheet><link href=client/createOctokit-a85f76c7.css rel=stylesheet><link href=client/index-b0b6455a.css rel=stylesheet> <script>// If `prefers-color-scheme` is not supported, fall back to light mode.
+<!DOCTYPE html> <html lang=en> <head> <meta charset=utf-8> <meta content="width=device-width,initial-scale=1" name=viewport> <meta content=#333333 name=theme-color> <base href=/ > <link href=manifest.json rel=manifest crossorigin=use-credentials> <script>__SAPPER__={baseUrl:"",preloaded:[void 0]};if('serviceWorker' in navigator)navigator.serviceWorker.register('/service-worker.js');(function(){try{eval("async function x(){}");var main="/client/client.b1251b87.js"}catch(e){main="/client/legacy/client.8656e0c0.js"};var s=document.createElement("script");try{new Function("if(0)import('')")();s.src=main;s.type="module";s.crossOrigin="use-credentials";}catch(e){s.src="/client/shimport@2.0.5.js";s.setAttribute("data-main",main);}document.head.appendChild(s);}());</script> <link href=client/client-31a52aa5.css rel=stylesheet><link href=client/createOctokit-a85f76c7.css rel=stylesheet><link href=client/index-b0b6455a.css rel=stylesheet> <script>// If `prefers-color-scheme` is not supported, fall back to light mode.
       // In this case, light.css will be downloaded with `highest` priority.
       if (typeof window !== "undefined" && typeof document !== "undefined" && "matchMedia" in window && window.matchMedia('(prefers-color-scheme: dark)').media === 'not all') {
         document.documentElement.style.display = 'none';
@@ -14,6 +14,18 @@
   var dataPromise = null;
   var tipEl = null;
   var didSetDefaultRange = false;
+  var observer = null;
+  var rafScheduled = false;
+
+  function pauseObserver() {
+    if (observer) observer.disconnect();
+  }
+
+  function resumeObserver() {
+    if (observer && document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
 
   function isoDay(d) {
     return d.toISOString().slice(0, 10);
@@ -304,7 +316,11 @@
     var next = section.nextElementSibling;
     if (next && next.classList.contains("alook-legend")) {
       var meta = next.querySelector(".alook-legend-meta");
-      if (meta) meta.textContent = unitText;
+      if (meta && meta.textContent !== unitText) {
+        pauseObserver();
+        meta.textContent = unitText;
+        resumeObserver();
+      }
       return;
     }
     var legend = document.createElement("div");
@@ -317,24 +333,25 @@
         '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-nodata)"></span>No data</span>' +
       "</div>" +
       '<div class="alook-legend-meta">' + unitText + "</div>";
+    pauseObserver();
     section.parentNode.insertBefore(legend, section.nextSibling);
+    resumeObserver();
   }
 
   function renderAll(forceRange) {
     var section = document.querySelector("section.live-status");
     if (!section) return;
-    if (!didSetDefaultRange) {
-      var allInput = document.querySelector('main > div.f form.r input[id="data_all"]');
-      if (allInput) {
-        didSetDefaultRange = true;
-        if (!allInput.checked) {
-          allInput.click();
-          return;
-        }
-      }
-    }
     var articles = section.querySelectorAll("article.graph");
     if (!articles.length) return;
+    if (!didSetDefaultRange) {
+      didSetDefaultRange = true;
+      var allLabel = document.querySelector('main > div.f form.r label[for="data_all"]');
+      var allInput = document.querySelector('main > div.f form.r input[id="data_all"]');
+      if (allInput && !allInput.checked && allLabel) {
+        allLabel.click();
+        return;
+      }
+    }
     var range = forceRange || getSelectedRange();
     var needsWork = false;
     for (var i = 0; i < articles.length; i++) {
@@ -351,21 +368,35 @@
       if (!bySlug) return;
       var activeRange = forceRange || getSelectedRange();
       var currentArticles = document.querySelectorAll("section.live-status article.graph");
-      for (var j = 0; j < currentArticles.length; j++) {
-        var art = currentArticles[j];
-        if (art.dataset.alookRange === activeRange) continue;
-        var link = art.querySelector("h4 a");
-        var href = link ? link.getAttribute("href") || "" : "";
-        var idx = href.indexOf("/history/");
-        var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
-        var site = bySlug[slug];
-        if (!site) continue;
-        var oldWrap = art.querySelector(".alook-uptime-wrap");
-        if (oldWrap) oldWrap.remove();
-        art.dataset.alookRange = activeRange;
-        art.appendChild(buildBars(site, activeRange));
+      pauseObserver();
+      try {
+        for (var j = 0; j < currentArticles.length; j++) {
+          var art = currentArticles[j];
+          if (art.dataset.alookRange === activeRange) continue;
+          var link = art.querySelector("h4 a");
+          var href = link ? link.getAttribute("href") || "" : "";
+          var idx = href.indexOf("/history/");
+          var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
+          var site = bySlug[slug];
+          if (!site) continue;
+          var oldWrap = art.querySelector(".alook-uptime-wrap");
+          if (oldWrap) oldWrap.remove();
+          art.dataset.alookRange = activeRange;
+          art.appendChild(buildBars(site, activeRange));
+        }
+      } finally {
+        resumeObserver();
       }
       ensureLegend(document.querySelector("section.live-status"), activeRange);
+    });
+  }
+
+  function scheduleRender() {
+    if (rafScheduled) return;
+    rafScheduled = true;
+    window.requestAnimationFrame(function () {
+      rafScheduled = false;
+      renderAll();
     });
   }
 
@@ -378,8 +409,8 @@
         renderAll(target.value);
       }
     });
-    var obs = new MutationObserver(function () { renderAll(); });
-    obs.observe(document.body, { childList: true, subtree: true });
+    observer = new MutationObserver(scheduleRender);
+    resumeObserver();
     window.addEventListener("scroll", hideTip, { passive: true });
   }
 
@@ -388,7 +419,7 @@
   } else {
     start();
   }
-})(); </script> <link href=/client/client.2e2e1d0a.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/client-31a52aa5.css rel=preload as=style><link href=/client/index.1e65d438.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/createOctokit.be1ac438.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/inject_styles.803b7e80.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/createOctokit-a85f76c7.css rel=preload as=style><link href=/client/index-b0b6455a.css rel=preload as=style></head> <body> <div id=sapper> <nav class=svelte-a08hsz><div class="svelte-a08hsz container"><div><a href=https://status.alook.ai class="svelte-a08hsz logo"><img alt="" class=svelte-a08hsz src=https://alook.ai/icon-192.png> <div>Alook</div></a></div> <ul class=svelte-a08hsz><li><a href=/ class=svelte-a08hsz target=_self>Status</a> <li><a href=https://alook.ai class=svelte-a08hsz target=_self>Alook</a> <li><a href=https://github.com/alookai/status/issues class=svelte-a08hsz target=_self>Incidents</a> </li> </ul></div> </nav> <main class=container></main> <footer class=svelte-jbr799><p>This page is <a href=https://github.com/alookai/status>open source</a>, powered by <a href=https://upptime.js.org>Upptime</a></p> </footer></div> <script> try {
+})(); </script> <link href=/client/client.b1251b87.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/client-31a52aa5.css rel=preload as=style><link href=/client/index.78cea460.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/createOctokit.9a7deb52.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/inject_styles.803b7e80.js rel=modulepreload as=script crossorigin=use-credentials><link href=/client/createOctokit-a85f76c7.css rel=preload as=style><link href=/client/index-b0b6455a.css rel=preload as=style></head> <body> <div id=sapper> <nav class=svelte-a08hsz><div class="svelte-a08hsz container"><div><a href=https://status.alook.ai class="svelte-a08hsz logo"><img alt="" class=svelte-a08hsz src=https://alook.ai/icon-192.png> <div>Alook</div></a></div> <ul class=svelte-a08hsz><li><a href=/ class=svelte-a08hsz target=_self>Status</a> <li><a href=https://alook.ai class=svelte-a08hsz target=_self>Alook</a> <li><a href=https://github.com/alookai/status/issues class=svelte-a08hsz target=_self>Incidents</a> </li> </ul></div> </nav> <main class=container></main> <footer class=svelte-jbr799><p>This page is <a href=https://github.com/alookai/status>open source</a>, powered by <a href=https://upptime.js.org>Upptime</a></p> </footer></div> <script> try {
         if (typeof window !== "undefined" && window.navigator && navigator.serviceWorker) {
           navigator.serviceWorker.getRegistrations().then(function (registrations) {
             for (let registration of registrations) {
