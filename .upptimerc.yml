@@ -6,22 +6,24 @@ user-agent: Alook-Status-Monitor/1.0 (+https://status.alook.ai)
 sites:
   - name: Web App
     url: https://alook.ai/version.json
-  - name: Core API & Realtime
-    url: https://alook.ai/api/health/ready
+  - name: Core API
+    url: https://alook.ai/api/health/core
+  - name: Realtime Messaging
+    url: https://alook.ai/api/health/realtime
   - name: Authentication
-    url: https://auth.alook.ai/health
+    url: https://alook.ai/api/health/auth
   - name: Alook Pages
     url: https://page.alook.ai/__health
-  - name: Blog & Docs
-    url: https://alook.ai/blog
+  - name: IM & Email
+    url: https://alook.ai/api/health/messaging
 
 status-website:
   cname: status.alook.ai
   logoUrl: https://alook.ai/icon-192.png
   favicon: https://alook.ai/icon-192.png
-  name: Alook Status
-  introTitle: "**Alook** Status"
-  introMessage: Live availability, response times, and incident history across Alook services. Hosted independently on GitHub Pages.
+  name: Alook
+  introTitle: "System Status"
+  introMessage: Real-time availability, response latency, and 90-day uptime history across Alook services. Hosted independently on GitHub Pages.
   navbar:
     - title: Status
       href: /
@@ -30,91 +32,138 @@ status-website:
     - title: Incidents
       href: https://github.com/alookai/status/issues
   css: |
-    @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap");
 
     :root {
-      --body-background-color: #faf6ee;
-      --body-text-color: #1c2228;
-      --card-background-color: #ffffff;
-      --nav-background-color: #faf6ee;
-      --nav-border-bottom-color: #e6dfd2;
-      --nav-current-border-bottom-color: #1c2228;
-      --card-border-color: #e6dfd2;
-      --down-border-left-color: #c53030;
-      --down-background-color: #fdf2f2;
-      --degraded-border-left-color: #b7791f;
-      --up-border-left-color: #2f855a;
-      --tag-color: #ffffff;
-      --tag-up-background-color: #2f855a;
-      --tag-down-background-color: #c53030;
-      --tag-degraded-background-color: #b7791f;
-      --change-background-color: #f3ecde;
+      --tn-paper: #faf6ee;
+      --tn-paper-raised: #fffdf8;
+      --tn-ink: #1f1a15;
+      --tn-muted: #5a5041;
+      --tn-blue: #3d67a8;
+      --tn-blue-tint: #d6e3f3;
+      --tn-sage: #2f855a;
+      --tn-orange: #d97706;
+      --tn-rose: #b83227;
+      --tn-hair: #d9cdb7;
+      --tn-grid-line: rgba(188, 214, 230, 0.34);
+      --tn-recessed-bg: linear-gradient(180deg, #e7decb, #f5efe2);
+      --tn-recessed-shadow: inset 0 2px 4px -1px rgba(70, 50, 25, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+      --tn-bar-nodata: #e6dfd1;
+      --tn-bar-up: #348a5f;
+      --tn-bar-degraded: #e38b32;
+      --tn-bar-down: #c53030;
+      --tn-tip-bg: #1f1a15;
+      --tn-tip-fg: #faf6ee;
+      --tn-tip-muted: #c7bdb0;
+
+      --body-background-color: var(--tn-paper);
+      --body-text-color: var(--tn-ink);
+      --card-background-color: var(--tn-paper-raised);
+      --nav-background-color: rgba(250, 246, 238, 0.88);
+      --nav-border-bottom-color: var(--tn-hair);
+      --nav-current-border-bottom-color: var(--tn-blue);
+      --card-border-color: var(--tn-hair);
+      --down-border-left-color: var(--tn-rose);
+      --down-background-color: #fbefea;
+      --degraded-border-left-color: var(--tn-orange);
+      --up-border-left-color: var(--tn-sage);
+      --tag-color: #fffdf8;
+      --tag-up-background-color: var(--tn-sage);
+      --tag-down-background-color: var(--tn-rose);
+      --tag-degraded-background-color: var(--tn-orange);
+      --change-background-color: #efe7d8;
       --graph-opacity: 0;
-      --alook-muted: #616b75;
-      --alook-row-hover: #f7f3ea;
-      --alook-pill-bg: #efe9dc;
-      --alook-pill-active: #ffffff;
-      --alook-pill-shadow: 0 1px 2px rgba(28, 34, 40, 0.08);
-      --alook-banner-up-bg: #eef6f1;
-      --alook-banner-up-border: #cde3d5;
+      --alook-row-hover: #f7f1e5;
+      --alook-pill-active: #fffdf8;
+      --alook-pill-shadow: 0 1px 2px rgba(31, 26, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --alook-banner-up-bg: #edf5ef;
+      --alook-banner-up-border: #c5decb;
       --alook-banner-up-text: #1f5c3d;
       --alook-dot-up-halo: rgba(47, 133, 90, 0.18);
-      --alook-dot-warn-halo: rgba(183, 121, 31, 0.18);
-      --alook-dot-down-halo: rgba(197, 48, 48, 0.18);
-      --alook-shadow: 0 1px 2px rgba(28, 34, 40, 0.04);
+      --alook-dot-warn-halo: rgba(217, 119, 6, 0.2);
+      --alook-dot-down-halo: rgba(184, 50, 39, 0.2);
+      --alook-shadow: 0 1px 3px rgba(31, 26, 21, 0.05);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --body-background-color: #111110;
-        --body-text-color: #f2efe9;
-        --card-background-color: #191816;
-        --nav-background-color: #111110;
-        --nav-border-bottom-color: #2a2824;
-        --nav-current-border-bottom-color: #f2efe9;
-        --card-border-color: #2a2824;
-        --down-border-left-color: #e05a5a;
-        --down-background-color: #2a1515;
-        --degraded-border-left-color: #d69e2e;
-        --up-border-left-color: #48a878;
-        --tag-color: #111110;
-        --tag-up-background-color: #48a878;
-        --tag-down-background-color: #e05a5a;
-        --tag-degraded-background-color: #d69e2e;
-        --change-background-color: #24221e;
-        --alook-muted: #9b958a;
-        --alook-row-hover: #211f1c;
-        --alook-pill-bg: #1d1c19;
-        --alook-pill-active: #2b2925;
-        --alook-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-        --alook-banner-up-bg: #13221a;
-        --alook-banner-up-border: #233e2f;
-        --alook-banner-up-text: #7fd1a5;
-        --alook-dot-up-halo: rgba(72, 168, 120, 0.22);
-        --alook-dot-warn-halo: rgba(214, 158, 46, 0.22);
-        --alook-dot-down-halo: rgba(224, 90, 90, 0.22);
-        --alook-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+        --tn-paper: #000000;
+        --tn-paper-raised: #0d0d0e;
+        --tn-ink: #ededed;
+        --tn-muted: #9e9e9e;
+        --tn-blue: #5b7cff;
+        --tn-blue-tint: rgba(91, 124, 255, 0.16);
+        --tn-sage: #6fe0a6;
+        --tn-orange: #f59e0b;
+        --tn-rose: #ff7d6e;
+        --tn-hair: rgba(255, 255, 255, 0.1);
+        --tn-grid-line: rgba(255, 255, 255, 0.035);
+        --tn-recessed-bg: linear-gradient(180deg, #040405, #14161b);
+        --tn-recessed-shadow: inset 0 3px 5px -2px #000000, inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+        --tn-bar-nodata: #1f1f22;
+        --tn-bar-up: #46c283;
+        --tn-bar-degraded: #f59e0b;
+        --tn-bar-down: #ff7d6e;
+        --tn-tip-bg: #18181b;
+        --tn-tip-fg: #f4f4f5;
+        --tn-tip-muted: #a1a1aa;
+
+        --body-background-color: var(--tn-paper);
+        --body-text-color: var(--tn-ink);
+        --card-background-color: var(--tn-paper-raised);
+        --nav-background-color: rgba(0, 0, 0, 0.85);
+        --nav-border-bottom-color: var(--tn-hair);
+        --nav-current-border-bottom-color: var(--tn-blue);
+        --card-border-color: var(--tn-hair);
+        --down-border-left-color: var(--tn-rose);
+        --down-background-color: #241312;
+        --degraded-border-left-color: var(--tn-orange);
+        --up-border-left-color: var(--tn-sage);
+        --tag-color: #0d0d0e;
+        --tag-up-background-color: var(--tn-sage);
+        --tag-down-background-color: var(--tn-rose);
+        --tag-degraded-background-color: var(--tn-orange);
+        --change-background-color: #161618;
+        --alook-row-hover: #131316;
+        --alook-pill-active: #1f222a;
+        --alook-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        --alook-banner-up-bg: #0c1d15;
+        --alook-banner-up-border: #1d3c2d;
+        --alook-banner-up-text: #7be3ae;
+        --alook-dot-up-halo: rgba(111, 224, 166, 0.22);
+        --alook-dot-warn-halo: rgba(245, 158, 11, 0.22);
+        --alook-dot-down-halo: rgba(255, 125, 110, 0.22);
+        --alook-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
       }
     }
 
     body {
       font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
       background-color: var(--body-background-color) !important;
+      background-image:
+        linear-gradient(var(--tn-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--tn-grid-line) 1px, transparent 1px) !important;
+      background-size: 32px 32px !important;
       color: var(--body-text-color) !important;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 4rem !important;
+      padding-bottom: 4.5rem !important;
     }
 
     .container {
-      max-width: 740px !important;
+      max-width: 780px !important;
       padding: 0 1.5rem !important;
     }
 
     nav {
       background-color: var(--nav-background-color) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--nav-border-bottom-color) !important;
       margin-bottom: 2.25rem !important;
       box-shadow: none !important;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     nav .container {
@@ -127,11 +176,9 @@ status-website:
     nav a.logo {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 0.625rem;
-      font-size: 0.95rem !important;
-      font-weight: 600 !important;
-      letter-spacing: -0.015em;
+      gap: 0.55rem;
       padding: 0 !important;
+      text-decoration: none !important;
     }
 
     nav a.logo img {
@@ -141,19 +188,45 @@ status-website:
       margin: 0 !important;
     }
 
+    nav a.logo > div {
+      font-family: "Caveat", cursive !important;
+      font-size: 1.7rem !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      letter-spacing: -0.01em !important;
+      color: var(--body-text-color) !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transform: translateY(-1px);
+    }
+
+    nav a.logo > div::after {
+      content: "STATUS";
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace !important;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.18rem 0.42rem;
+      border-radius: 5px;
+      background-color: var(--tn-blue-tint);
+      color: var(--tn-blue);
+      transform: translateY(1px);
+    }
+
     nav ul {
       display: flex !important;
       align-items: center !important;
-      gap: 0.25rem;
+      gap: 0.2rem;
       margin: 0 !important;
       padding: 0 !important;
     }
 
     nav ul li a {
-      font-size: 0.875rem !important;
+      font-size: 0.86rem !important;
       font-weight: 500 !important;
-      color: var(--alook-muted) !important;
-      padding: 1.15rem 0.75rem !important;
+      color: var(--tn-muted) !important;
+      padding: 1.15rem 0.7rem !important;
       border-bottom: 2px solid transparent !important;
       transition: color 150ms ease, border-color 150ms ease;
     }
@@ -168,40 +241,38 @@ status-website:
     }
 
     main > header {
-      margin: 0 0 1.75rem 0 !important;
+      margin: 0 0 1.65rem 0 !important;
     }
 
     main > header h1 {
-      font-size: 1.85rem !important;
+      font-family: "Literata", Georgia, serif !important;
+      font-size: 2.15rem !important;
       font-weight: 600 !important;
       letter-spacing: -0.025em !important;
-      line-height: 1.18 !important;
-      margin: 0 0 0.5rem 0 !important;
-    }
-
-    main > header h1 strong {
-      font-weight: 600 !important;
+      line-height: 1.16 !important;
+      margin: 0 0 0.55rem 0 !important;
+      color: var(--body-text-color) !important;
     }
 
     main > header p.lead {
-      font-size: 0.95rem !important;
+      font-size: 0.94rem !important;
       line-height: 1.6 !important;
-      color: var(--alook-muted) !important;
+      color: var(--tn-muted) !important;
       margin: 0 !important;
-      max-width: 58ch;
+      max-width: 60ch;
     }
 
     main > article.up {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
-      padding: 0.875rem 1.15rem !important;
-      margin-bottom: 2.25rem !important;
+      gap: 0.65rem;
+      padding: 0.9rem 1.2rem !important;
+      margin-bottom: 2.15rem !important;
       border-radius: 12px !important;
       border: 1px solid var(--alook-banner-up-border) !important;
       background-color: var(--alook-banner-up-bg) !important;
       color: var(--alook-banner-up-text) !important;
-      font-size: 0.925rem !important;
+      font-size: 0.93rem !important;
       font-weight: 500 !important;
       box-shadow: var(--alook-shadow);
     }
@@ -216,7 +287,8 @@ status-website:
 
     main > div.f h2,
     section h2 {
-      font-size: 1rem !important;
+      font-family: "Literata", Georgia, serif !important;
+      font-size: 1.12rem !important;
       font-weight: 600 !important;
       letter-spacing: -0.015em !important;
       margin: 0 !important;
@@ -227,7 +299,8 @@ status-website:
       display: inline-flex !important;
       align-items: center !important;
       gap: 2px;
-      background-color: var(--alook-pill-bg);
+      background: var(--tn-recessed-bg);
+      box-shadow: var(--tn-recessed-shadow);
       padding: 3px;
       border-radius: 9px;
       border: 1px solid var(--card-border-color);
@@ -235,13 +308,13 @@ status-website:
 
     main > div.f form.r label {
       margin: 0 !important;
-      padding: 0.25rem 0.6rem !important;
-      font-size: 0.78rem !important;
+      padding: 0.24rem 0.58rem !important;
+      font-size: 0.76rem !important;
       font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace !important;
-      color: var(--alook-muted) !important;
+      color: var(--tn-muted) !important;
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
 
     main > div.f form.r input:checked + label {
@@ -254,7 +327,7 @@ status-website:
     section.live-status {
       background-color: var(--card-background-color) !important;
       border: 1px solid var(--card-border-color) !important;
-      border-radius: 12px !important;
+      border-radius: 14px !important;
       overflow: hidden;
       box-shadow: var(--alook-shadow);
     }
@@ -266,11 +339,11 @@ status-website:
       border-bottom: 1px solid var(--card-border-color) !important;
       border-radius: 0 !important;
       margin: 0 !important;
-      padding: 1rem 1.25rem !important;
+      padding: 1.05rem 1.3rem 1rem 1.3rem !important;
       display: grid !important;
-      grid-template-columns: minmax(180px, 1fr) auto auto;
+      grid-template-columns: minmax(170px, 1fr) 168px 206px;
       align-items: center;
-      gap: 0.5rem 1.75rem;
+      gap: 0.45rem 1rem;
       transition: background-color 150ms ease;
     }
 
@@ -284,12 +357,23 @@ status-website:
 
     section.live-status article.graph h4 {
       margin: 0 !important;
-      font-size: 0.94rem !important;
-      font-weight: 500 !important;
+      font-family: "DM Sans", sans-serif !important;
+      font-size: 0.96rem !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.01em;
       display: flex !important;
       align-items: center !important;
       gap: 0.65rem;
       color: var(--body-text-color) !important;
+    }
+
+    section.live-status article.graph h4 a {
+      color: inherit !important;
+      transition: color 140ms ease;
+    }
+
+    section.live-status article.graph h4 a:hover {
+      color: var(--tn-blue) !important;
     }
 
     section.live-status article.graph h4::before {
@@ -316,11 +400,12 @@ status-website:
       display: none !important;
     }
 
-    section.live-status article.graph > div {
-      font-size: 0.82rem !important;
-      color: var(--alook-muted) !important;
+    section.live-status article.graph > div:not(.alook-uptime-wrap) {
+      font-size: 0.8rem !important;
+      color: var(--tn-muted) !important;
       display: inline-flex;
       align-items: baseline;
+      justify-content: flex-end;
       gap: 0.35rem;
       white-space: nowrap;
     }
@@ -328,7 +413,7 @@ status-website:
     section.live-status article.graph span.data {
       font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace !important;
       font-variant-numeric: tabular-nums;
-      font-size: 0.84rem !important;
+      font-size: 0.82rem !important;
       font-weight: 500 !important;
       color: var(--body-text-color) !important;
       background: transparent !important;
@@ -337,6 +422,129 @@ status-website:
 
     section.live-status article.graph.up > div:first-of-type span.data {
       color: var(--up-border-left-color) !important;
+    }
+
+    .alook-uptime-wrap {
+      grid-column: 1 / -1;
+      margin-top: 0.35rem;
+    }
+
+    .alook-uptime-bars {
+      display: grid;
+      grid-template-columns: repeat(90, minmax(0, 1fr));
+      gap: 2.5px;
+      height: 26px;
+      align-items: stretch;
+    }
+
+    .alook-bar {
+      border-radius: 2px;
+      background-color: var(--tn-bar-nodata);
+      cursor: pointer;
+      transition: transform 110ms ease, filter 110ms ease;
+      position: relative;
+      outline: none;
+    }
+
+    .alook-bar[data-state="up"] {
+      background-color: var(--tn-bar-up);
+    }
+
+    .alook-bar[data-state="degraded"] {
+      background-color: var(--tn-bar-degraded);
+    }
+
+    .alook-bar[data-state="down"] {
+      background-color: var(--tn-bar-down);
+    }
+
+    .alook-bar:hover,
+    .alook-bar:focus-visible {
+      transform: scaleY(1.18);
+      filter: brightness(1.1);
+      z-index: 2;
+    }
+
+    .alook-uptime-axis {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.42rem;
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.7rem;
+      color: var(--tn-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .alook-uptime-axis .alook-axis-line {
+      flex: 1;
+      height: 1px;
+      background-color: var(--card-border-color);
+      opacity: 0.85;
+    }
+
+    .alook-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      margin: 0.85rem 0.25rem 0 0.25rem;
+      font-size: 0.75rem;
+      color: var(--tn-muted);
+    }
+
+    .alook-legend-items {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .alook-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .alook-legend-swatch {
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .alook-legend-meta {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.72rem;
+    }
+
+    .alook-bar-tip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background-color: var(--tn-tip-bg);
+      color: var(--tn-tip-fg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      transform: translate(-50%, -100%);
+      margin-top: -10px;
+    }
+
+    .alook-bar-tip-date {
+      font-family: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.7rem;
+      color: var(--tn-tip-muted);
+      margin-bottom: 0.12rem;
+    }
+
+    .alook-bar-tip-status {
+      font-weight: 500;
     }
 
     article.down,
@@ -352,16 +560,17 @@ status-website:
     }
 
     footer {
-      max-width: 740px;
-      margin: 3rem auto 0 auto !important;
+      max-width: 780px;
+      margin: 2.75rem auto 0 auto !important;
       padding: 1.25rem 1.5rem 0 1.5rem !important;
       border-top: 1px solid var(--card-border-color);
       text-align: center;
       font-size: 0.8rem !important;
-      color: var(--alook-muted) !important;
+      color: var(--tn-muted) !important;
     }
 
     footer a {
+      color: var(--tn-blue);
       text-decoration: underline;
       text-underline-offset: 3px;
       text-decoration-color: var(--card-border-color);
@@ -371,12 +580,243 @@ status-website:
       color: var(--body-text-color);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 680px) {
       section.live-status article.graph {
         grid-template-columns: 1fr auto;
-        gap: 0.35rem 1rem;
+        gap: 0.3rem 0.75rem;
       }
       section.live-status article.graph h4 {
         grid-column: 1 / -1;
       }
+      section.live-status article.graph > div:not(.alook-uptime-wrap) {
+        justify-content: flex-start;
+      }
+      .alook-uptime-bars {
+        gap: 1.5px;
+        height: 22px;
+      }
     }
+  js: |
+    (function () {
+      if (typeof window === "undefined" || window.__alookStatusBarsInit) return;
+      window.__alookStatusBarsInit = true;
+
+      var RAW_BASE = "https://raw.githubusercontent.com/alookai/status/master";
+      var DAYS = 90;
+      var dataPromise = null;
+      var tipEl = null;
+
+      function isoDay(d) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      function prettyDate(dayStr) {
+        var parts = dayStr.split("-");
+        var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+        return dt.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+      }
+
+      function parseStartDay(ymlText, fallbackDay) {
+        var m = ymlText && ymlText.match(/^startTime:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
+        return m ? m[1] : fallbackDay;
+      }
+
+      function loadStatusData() {
+        if (dataPromise) return dataPromise;
+        dataPromise = fetch(RAW_BASE + "/history/summary.json")
+          .then(function (r) { return r.json(); })
+          .then(function (sites) {
+            var today = isoDay(new Date());
+            return Promise.all(
+              sites.map(function (site) {
+                return fetch(RAW_BASE + "/history/" + encodeURIComponent(site.slug) + ".yml")
+                  .then(function (res) { return res.ok ? res.text() : ""; })
+                  .catch(function () { return ""; })
+                  .then(function (yml) {
+                    return {
+                      slug: site.slug,
+                      status: site.status || "up",
+                      uptime: site.uptime || "100.00%",
+                      dailyMinutesDown: site.dailyMinutesDown || {},
+                      startDay: parseStartDay(yml, today),
+                    };
+                  });
+              })
+            );
+          })
+          .then(function (list) {
+            var bySlug = {};
+            for (var i = 0; i < list.length; i++) bySlug[list[i].slug] = list[i];
+            return bySlug;
+          })
+          .catch(function () { return null; });
+        return dataPromise;
+      }
+
+      function ensureTooltip() {
+        if (tipEl) return tipEl;
+        tipEl = document.createElement("div");
+        tipEl.className = "alook-bar-tip";
+        tipEl.hidden = true;
+        document.body.appendChild(tipEl);
+        return tipEl;
+      }
+
+      function showTip(bar) {
+        var tip = ensureTooltip();
+        var rect = bar.getBoundingClientRect();
+        var dateText = bar.getAttribute("data-date") || "";
+        var statusText = bar.getAttribute("data-detail") || "";
+        tip.innerHTML =
+          '<div class="alook-bar-tip-date">' + dateText + "</div>" +
+          '<div class="alook-bar-tip-status">' + statusText + "</div>";
+        tip.hidden = false;
+        var left = rect.left + rect.width / 2;
+        var half = tip.offsetWidth / 2;
+        var clamped = Math.max(half + 12, Math.min(window.innerWidth - half - 12, left));
+        tip.style.left = clamped + "px";
+        tip.style.top = rect.top + "px";
+      }
+
+      function hideTip() {
+        if (tipEl) tipEl.hidden = true;
+      }
+
+      function buildBars(site) {
+        var wrap = document.createElement("div");
+        wrap.className = "alook-uptime-wrap";
+
+        var barsEl = document.createElement("div");
+        barsEl.className = "alook-uptime-bars";
+        barsEl.setAttribute("role", "img");
+        barsEl.setAttribute("aria-label", "90-day daily uptime history");
+
+        var now = new Date();
+        var todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+        var todayStr = isoDay(todayUtc);
+        var startDay = site.startDay || todayStr;
+        var startPretty = prettyDate(startDay);
+        var downMap = site.dailyMinutesDown || {};
+
+        for (var offset = DAYS - 1; offset >= 0; offset--) {
+          var d = new Date(todayUtc.getTime() - offset * 86400000);
+          var dayStr = isoDay(d);
+          var minsDown = Number(downMap[dayStr] || 0);
+          var state = "nodata";
+          var detail = "No data · Monitoring began " + startPretty;
+
+          if (dayStr >= startDay) {
+            if (minsDown >= 30 || (dayStr === todayStr && site.status === "down")) {
+              state = "down";
+              detail = minsDown > 0
+                ? "Major outage · " + minsDown + " min downtime"
+                : "Major outage detected";
+            } else if (minsDown > 0 || (dayStr === todayStr && site.status === "degraded")) {
+              state = "degraded";
+              detail = minsDown > 0
+                ? "Degraded · " + minsDown + " min downtime"
+                : "Degraded performance";
+            } else {
+              state = "up";
+              detail = "Operational · 100% uptime";
+            }
+          }
+
+          var bar = document.createElement("div");
+          bar.className = "alook-bar";
+          bar.setAttribute("data-state", state);
+          bar.setAttribute("data-date", prettyDate(dayStr));
+          bar.setAttribute("data-detail", detail);
+          bar.setAttribute("tabindex", "0");
+          bar.setAttribute("aria-label", prettyDate(dayStr) + ": " + detail);
+          bar.addEventListener("mouseenter", function (ev) { showTip(ev.currentTarget); });
+          bar.addEventListener("focus", function (ev) { showTip(ev.currentTarget); });
+          bar.addEventListener("mouseleave", hideTip);
+          bar.addEventListener("blur", hideTip);
+          barsEl.appendChild(bar);
+        }
+
+        var axis = document.createElement("div");
+        axis.className = "alook-uptime-axis";
+        axis.innerHTML =
+          "<span>90 days ago</span>" +
+          '<span class="alook-axis-line"></span>' +
+          "<span>" + site.uptime + " uptime</span>" +
+          '<span class="alook-axis-line"></span>' +
+          "<span>Today</span>";
+
+        wrap.appendChild(barsEl);
+        wrap.appendChild(axis);
+        return wrap;
+      }
+
+      function ensureLegend(section) {
+        if (!section || !section.parentNode) return;
+        var next = section.nextElementSibling;
+        if (next && next.classList.contains("alook-legend")) return;
+        var legend = document.createElement("div");
+        legend.className = "alook-legend";
+        legend.innerHTML =
+          '<div class="alook-legend-items">' +
+            '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-up)"></span>Operational</span>' +
+            '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-degraded)"></span>Degraded</span>' +
+            '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-down)"></span>Outage</span>' +
+            '<span class="alook-legend-item"><span class="alook-legend-swatch" style="background:var(--tn-bar-nodata)"></span>No data</span>' +
+          "</div>" +
+          '<div class="alook-legend-meta">5-min probes · UTC daily bars</div>';
+        section.parentNode.insertBefore(legend, section.nextSibling);
+      }
+
+      function renderAll() {
+        var section = document.querySelector("section.live-status");
+        if (!section) return;
+        var articles = section.querySelectorAll("article.graph");
+        if (!articles.length) return;
+        var needsWork = false;
+        for (var i = 0; i < articles.length; i++) {
+          if (!articles[i].dataset.alookBars) {
+            needsWork = true;
+            break;
+          }
+        }
+        if (!needsWork) {
+          ensureLegend(section);
+          return;
+        }
+        loadStatusData().then(function (bySlug) {
+          if (!bySlug) return;
+          var currentArticles = document.querySelectorAll("section.live-status article.graph");
+          for (var j = 0; j < currentArticles.length; j++) {
+            var art = currentArticles[j];
+            if (art.dataset.alookBars) continue;
+            var link = art.querySelector("h4 a");
+            var href = link ? link.getAttribute("href") || "" : "";
+            var idx = href.indexOf("/history/");
+            var slug = idx >= 0 ? href.slice(idx + 9).replace(/\/+$/, "") : "";
+            var site = bySlug[slug];
+            if (!site) continue;
+            art.dataset.alookBars = "1";
+            art.appendChild(buildBars(site));
+          }
+          ensureLegend(document.querySelector("section.live-status"));
+        });
+      }
+
+      function start() {
+        renderAll();
+        var obs = new MutationObserver(function () { renderAll(); });
+        obs.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener("scroll", hideTip, { passive: true });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+      } else {
+        start();
+      }
+    })();
