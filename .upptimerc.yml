@@ -20,10 +20,34 @@ sites:
 status-website:
   cname: status.alook.ai
   logoUrl: https://alook.ai/alook.svg
+  faviconSvg: https://alook.ai/alook.svg
   favicon: https://alook.ai/icon-192.png
-  name: Alook
+  name: "Alook Status — Real-Time System Status & Uptime"
+  hideNavTitle: true
   introTitle: "All systems are operational"
   introMessage: Real-time availability, latency, and 90-day uptime history across Alook services.
+  customHeadHtml: |
+    <meta name="description" content="Real-time availability, latency, and 90-day uptime history for Alook Web App, Core API, Realtime Messaging, Authentication, Alook Pages, and IM &amp; Email." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://status.alook.ai/" />
+    <link rel="apple-touch-icon" href="https://alook.ai/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Alook Status" />
+    <meta property="og:title" content="Alook Status — Real-Time System Status &amp; Uptime" />
+    <meta property="og:description" content="Real-time availability, latency, and 90-day uptime history across Alook services." />
+    <meta property="og:url" content="https://status.alook.ai/" />
+    <meta property="og:image" content="https://status.alook.ai/og-status.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Alook System Status — Real-time availability, response latency, and 90-day uptime history" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@alook_ai" />
+    <meta name="twitter:title" content="Alook Status — Real-Time System Status &amp; Uptime" />
+    <meta name="twitter:description" content="Real-time availability, latency, and 90-day uptime history across Alook services." />
+    <meta name="twitter:image" content="https://status.alook.ai/og-status.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://alook.ai/#organization","name":"Alook","url":"https://alook.ai/","logo":{"@type":"ImageObject","url":"https://alook.ai/alook.svg"}},{"@type":"WebSite","@id":"https://status.alook.ai/#website","url":"https://status.alook.ai/","name":"Alook Status","publisher":{"@id":"https://alook.ai/#organization"}},{"@type":"WebPage","@id":"https://status.alook.ai/#webpage","url":"https://status.alook.ai/","name":"Alook Status — Real-Time System Status & Uptime","description":"Real-time availability, latency, and 90-day uptime history for Alook Web App, Core API, Realtime Messaging, Authentication, Alook Pages, and IM & Email.","isPartOf":{"@id":"https://status.alook.ai/#website"},"about":{"@id":"https://alook.ai/#organization"},"inLanguage":"en"}]}</script>
   navbar:
     - title: Status
       href: /
@@ -288,7 +312,8 @@ status-website:
       flex-shrink: 0;
     }
 
-    nav a.logo > div {
+    nav a.logo > div,
+    nav a.logo::after {
       font-family: "Caveat", cursive !important;
       font-size: 26px !important;
       font-weight: 700 !important;
@@ -299,6 +324,14 @@ status-website:
       display: inline-flex;
       align-items: center;
       transform: translateY(-1px);
+    }
+
+    nav a.logo::after {
+      content: "Alook";
+    }
+
+    nav a.logo:has(> div)::after {
+      content: none;
     }
 
     nav ul {
@@ -1237,7 +1270,8 @@ status-website:
         height: 24px !important;
       }
 
-      nav a.logo > div {
+      nav a.logo > div,
+      nav a.logo::after {
         font-size: 23px !important;
       }
 
@@ -1525,6 +1559,12 @@ status-website:
           : "light";
       }
 
+      function syncThemeColorMeta() {
+        var color = getEffectiveTheme() === "dark" ? "#000000" : "#faf6ee";
+        var plain = document.querySelector('meta[name="theme-color"]:not([media])');
+        if (plain) plain.setAttribute("content", color);
+      }
+
       function applyStoredTheme() {
         try {
           var saved = window.localStorage.getItem(THEME_KEY);
@@ -1532,6 +1572,7 @@ status-website:
             document.documentElement.setAttribute("data-theme", saved);
           }
         } catch (e) {}
+        syncThemeColorMeta();
       }
 
       function sunSvg() {
@@ -1555,6 +1596,12 @@ status-website:
           var isDark = getEffectiveTheme() === "dark";
           btn.innerHTML = isDark ? sunSvg() : moonSvg();
           btn.title = isDark ? "Switch to light theme" : "Switch to dark theme";
+          syncThemeColorMeta();
+        }
+
+        var logoLink = document.querySelector("nav a.logo");
+        if (logoLink && !logoLink.getAttribute("aria-label")) {
+          logoLink.setAttribute("aria-label", "Alook Status");
         }
 
         syncIcon();
